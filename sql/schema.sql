@@ -1,0 +1,33 @@
+CREATE TABLE assets (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  code VARCHAR(50) UNIQUE NOT NULL,
+  name VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE wallets (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  owner_type ENUM('USER','SYSTEM') NOT NULL,
+  owner_id VARCHAR(100) NOT NULL,
+  asset_code VARCHAR(50) NOT NULL,
+  balance BIGINT NOT NULL CHECK (balance >= 0),
+  UNIQUE(owner_id, asset_code)
+);
+
+CREATE TABLE transactions (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  idempotency_key VARCHAR(100) UNIQUE NOT NULL,
+  type ENUM('TOPUP','BONUS','SPEND') NOT NULL,
+  status ENUM('SUCCESS','FAILED') NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE ledger_entries (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  transaction_id BIGINT NOT NULL,
+  wallet_id BIGINT NOT NULL,
+  direction ENUM('DEBIT','CREDIT') NOT NULL,
+  amount BIGINT NOT NULL,
+  balance_after BIGINT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (wallet_id) REFERENCES wallets(id)
+);
